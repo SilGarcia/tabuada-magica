@@ -30,23 +30,26 @@
             -webkit-backdrop-filter: blur(10px);
             border: 2px solid rgba(255, 255, 255, 0.25);
         }
-        
-        .bubble-anim {
-            animation: floatUp 6s linear infinite;
+
+        /* Animação do monstrinho mastigando */
+        @keyframes chew {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15) rotate(3deg); }
+        }
+        .chewing {
+            animation: chew 0.3s ease-in-out 3;
         }
 
-        @keyframes floatUp {
-            0% {
-                transform: translateY(110%) scale(1);
-                opacity: 0.9;
-            }
-            80% {
-                opacity: 0.9;
-            }
-            100% {
-                transform: translateY(-20%) scale(0.9);
-                opacity: 0;
-            }
+        /* Animação de erro do monstrinho (tremendo de nojo) */
+        @keyframes shudder {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-8px, 4px) rotate(-5deg); }
+            40% { transform: translate(8px, -4px) rotate(5deg); }
+            60% { transform: translate(-4px, -4px) rotate(-3deg); }
+            80% { transform: translate(4px, 4px) rotate(3deg); }
+        }
+        .shuddering {
+            animation: shudder 0.4s ease-in-out 2;
         }
 
         /* Efeito de virar carta (Jogo da memória) */
@@ -118,17 +121,36 @@
             osc.connect(gain);
             gain.connect(audioCtx.destination);
 
-            if (type === 'pop') {
-                // Som de estourar bolha
-                osc.type = 'sine';
+            if (type === 'crunch') {
+                // Som de mastigação engraçado (Nham Nham)
+                osc.type = 'triangle';
                 osc.frequency.setValueAtTime(150, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.15);
+                osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.1);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.2);
                 gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
                 osc.start();
-                osc.stop(audioCtx.currentTime + 0.15);
+                osc.stop(audioCtx.currentTime + 0.25);
+            } else if (type === 'burp') {
+                // Som de arroto/disparo engraçado de monstro satisfeito
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(100, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(60, audioCtx.currentTime + 0.4);
+                gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'spit') {
+                // Som de cuspir / "eca!" (frequência caindo rápido)
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.35);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.35);
             } else if (type === 'correct') {
-                // Som de resposta correta (sucesso melódico)
+                // Som de resposta correta
                 osc.type = 'triangle';
                 osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
                 osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
@@ -138,7 +160,7 @@
                 osc.start();
                 osc.stop(audioCtx.currentTime + 0.4);
             } else if (type === 'wrong') {
-                // Som de erro (baixo e descendente)
+                // Som de erro
                 osc.type = 'sawtooth';
                 osc.frequency.setValueAtTime(220, audioCtx.currentTime);
                 osc.frequency.linearRampToValueAtTime(110, audioCtx.currentTime + 0.3);
@@ -147,7 +169,7 @@
                 osc.start();
                 osc.stop(audioCtx.currentTime + 0.3);
             } else if (type === 'click') {
-                // Clique simples de botão
+                // Clique simples
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(400, audioCtx.currentTime);
                 gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
@@ -221,16 +243,16 @@
                     <i class="fa-solid fa-gamepad"></i> Jogos Criativos de Tabuada
                 </h3>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <!-- Jogo 1: Estouro de Bolhas -->
+                    <!-- NOVO JOGO: Monstrinho Nham-Nham -->
                     <div class="glass-panel rounded-3xl p-6 flex flex-col justify-between hover:scale-[1.03] transition-all hover:shadow-2xl hover:shadow-purple-500/10 border-pink-500/30 group">
                         <div>
                             <div class="bg-pink-500/20 text-pink-400 w-12 h-12 rounded-2xl flex items-center justify-center mb-4 group-hover:animate-bounce">
-                                <i class="fa-solid fa-circle-dot text-2xl"></i>
+                                <i class="fa-solid fa-face-grin-tongue-wink text-2xl"></i>
                             </div>
-                            <h4 class="text-xl font-bold mb-2">Jogo da Bolha</h4>
-                            <p class="text-indigo-200 text-sm mb-4">Estoure as bolhas voadoras corretas antes que elas sumam da tela! Rápido e emocionante.</p>
+                            <h4 class="text-xl font-bold mb-2">Monstrinho Comilão</h4>
+                            <p class="text-indigo-200 text-sm mb-4">Alimente o monstrinho faminto apenas com os biscoitos de respostas certas! Cuidado com as caretas dele!</p>
                         </div>
-                        <button onclick="startBubbleGame()" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 py-3 rounded-xl font-bold transition-all shadow-lg shadow-pink-500/20 active:scale-95">
+                        <button onclick="startMonsterGame()" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 py-3 rounded-xl font-bold transition-all shadow-lg shadow-pink-500/20 active:scale-95">
                             Jogar Agora <i class="fa-solid fa-play ml-1"></i>
                         </button>
                     </div>
@@ -320,7 +342,7 @@
                                 <div>
                                     <label class="block text-sm font-semibold mb-2 text-cyan-200">3. Quantas Perguntas?</label>
                                     <select id="training-count" class="w-full bg-indigo-900 border border-indigo-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 text-white font-semibold">
-                                        <option value="5">5 Perguntas rápidos</option>
+                                        <option value="5">5 Perguntas rápidas</option>
                                         <option value="10" selected>10 Perguntas padrão</option>
                                         <option value="20">20 Super Desafio</option>
                                     </select>
@@ -337,42 +359,83 @@
         </div>
 
 
-        <!-- TELA 2: JOGO DA BOLHA (Bubble Pop Game) -->
-        <div id="screen-bubble" class="w-full max-w-4xl hidden space-y-6 transition-all duration-300">
+        <!-- TELA 2: MONSTRINHO COMILÃO (NOVO JOGO SUBSTITUTO) -->
+        <div id="screen-monster" class="w-full max-w-3xl hidden space-y-6 transition-all duration-300">
             <!-- Cabeçalho do jogo -->
             <div class="flex justify-between items-center bg-indigo-950/80 p-4 rounded-2xl border border-pink-500/30">
                 <button onclick="confirmExit()" class="bg-red-500/20 hover:bg-red-500/40 text-red-300 px-4 py-2 rounded-xl text-sm font-bold transition-colors">
                     <i class="fa-solid fa-arrow-left mr-1"></i> Sair do Jogo
                 </button>
                 <div class="text-center">
-                    <span class="text-xs uppercase text-pink-400 tracking-widest font-bold">Jogo da Bolha</span>
-                    <h3 class="text-xl font-bold" id="bubble-question">Estoure a bolha com o resultado de: 5 x 6</h3>
+                    <span class="text-xs uppercase text-pink-400 tracking-widest font-bold">Monstrinho Comilão</span>
+                    <h3 class="text-xl font-bold" id="monster-question-label">Alimente com: 3 x 4</h3>
                 </div>
                 <div class="flex items-center gap-4">
                     <div class="text-right">
-                        <p class="text-xs text-gray-300">Acertos</p>
-                        <p class="text-lg font-bold text-green-400" id="bubble-score">0/5</p>
+                        <p class="text-xs text-gray-300">Progresso</p>
+                        <p class="text-lg font-bold text-pink-400" id="monster-progress-text">0/5</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Área de Jogo onde as bolhas vão subir -->
-            <div id="bubble-area" class="relative w-full h-[55vh] bg-slate-950/80 border-2 border-indigo-800 rounded-3xl overflow-hidden shadow-2xl">
-                <!-- Bolhas flutuantes criadas via JS -->
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.08)_0,transparent_100%)]"></div>
+            <!-- Área Principal Interativa -->
+            <div class="glass-panel rounded-3xl p-6 flex flex-col items-center gap-6 relative overflow-hidden min-h-[460px]">
                 
-                <!-- Guia de instruções inicial -->
-                <div id="bubble-instruction" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-indigo-950/90 z-20">
-                    <div class="text-6xl text-pink-500 animate-bounce mb-4">
-                        <i class="fa-solid fa-circle-dot"></i>
-                    </div>
-                    <h4 class="text-2xl font-bold mb-2">Regras do Jogo da Bolha!</h4>
-                    <p class="text-indigo-200 max-w-md mb-6">
-                        Uma conta de multiplicação aparecerá no topo. Bolhas com diversos números vão subir flutuando. Clique/toque APENAS na bolha que tiver a resposta correta! Evite as erradas para não perder pontuação.
-                    </p>
-                    <button onclick="startActualBubbleRound()" class="bg-pink-500 hover:bg-pink-600 text-white px-8 py-4 rounded-2xl font-bold text-lg transition-transform active:scale-95 shadow-lg shadow-pink-500/30">
-                        Começar Desafio!
-                    </button>
+                <!-- Feedback falado do monstro -->
+                <div class="bg-indigo-900 text-indigo-100 px-4 py-2 rounded-2xl border border-indigo-700 text-sm font-bold animate-pulse absolute top-4 left-4" id="monster-bubble-speak">
+                    "Estou com tanta fome... Nhac!"
+                </div>
+
+                <!-- O Monstro Desenhado em SVG (Divertido, carismático e animado) -->
+                <div id="monster-visual-container" class="w-48 h-48 transition-all duration-200">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <!-- Sombra do monstro -->
+                        <ellipse cx="50" cy="90" rx="35" ry="8" fill="rgba(0,0,0,0.3)" />
+                        
+                        <!-- Corpo do Monstrinho Roxo -->
+                        <path id="monster-body" d="M20,50 C20,20 80,20 80,50 C80,80 20,80 20,50" fill="#a855f7" stroke="#7e22ce" stroke-width="3" />
+                        
+                        <!-- Chifres fofos -->
+                        <path d="M25,25 Q15,10 10,20 Q20,28 25,25" fill="#ec4899" />
+                        <path d="M75,25 Q85,10 90,20 Q80,28 75,25" fill="#ec4899" />
+                        
+                        <!-- Antena divertida -->
+                        <line x1="50" y1="20" x2="50" y2="8" stroke="#ec4899" stroke-width="3" />
+                        <circle cx="50" cy="5" r="5" fill="#yellow" class="animate-ping" style="animation-duration: 2s;" />
+                        <circle cx="50" cy="5" r="5" fill="#fbbf24" />
+
+                        <!-- Olhos Grandes (Expressivos!) -->
+                        <g id="monster-eyes">
+                            <!-- Olho Esquerdo -->
+                            <circle cx="38" cy="40" r="12" fill="white" stroke="#1e1b4b" stroke-width="2" />
+                            <circle id="pupil-left" cx="38" cy="40" r="5" fill="#1e1b4b" />
+                            <circle cx="36" cy="37" r="2" fill="white" />
+                            
+                            <!-- Olho Direito -->
+                            <circle cx="62" cy="40" r="12" fill="white" stroke="#1e1b4b" stroke-width="2" />
+                            <circle id="pupil-right" cx="62" cy="40" r="5" fill="#1e1b4b" />
+                            <circle cx="60" cy="37" r="2" fill="white" />
+                        </g>
+
+                        <!-- BOCA DO MONSTRO (Muda de estado de acordo com a resposta) -->
+                        <!-- Padrão: Sorriso aberto faminto -->
+                        <path id="monster-mouth" d="M 35 60 Q 50 78 65 60 Z" fill="#1e1b4b" stroke="#7e22ce" stroke-width="2" />
+                        
+                        <!-- Dentes afiados porém amigáveis -->
+                        <polygon points="38,60 43,60 40.5,65" fill="white" />
+                        <polygon points="57,60 62,60 59.5,65" fill="white" />
+                        <polygon points="46,71 50,68 54,71 50,75" fill="#f43f5e" id="monster-tongue" />
+                    </svg>
+                </div>
+
+                <div class="text-center">
+                    <p class="text-xs text-purple-300 uppercase tracking-widest font-bold">Qual biscoito é o certo?</p>
+                    <p class="text-sm text-gray-300">Escolha o número correto para alimentar o Nham-Nham!</p>
+                </div>
+
+                <!-- Biscoitos interativos com números de resposta -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full max-w-md pt-2" id="cookie-container">
+                    <!-- Biscoitos gerados dinamicamente por JavaScript -->
                 </div>
             </div>
         </div>
@@ -597,7 +660,7 @@
         document.getElementById('global-stars').textContent = globalStars;
 
         let activeScreen = 'home';
-        let currentGameMode = ''; // 'bubble', 'memory', 'quiz', 'training'
+        let currentGameMode = ''; // 'monster', 'memory', 'quiz', 'training'
         let currentAnswersLog = []; // Armazena as respostas para o gabarito final [{question, userAnswer, correctAnswer, isCorrect}]
 
         // Configurações do Jogo de Treino
@@ -624,13 +687,29 @@
         let memoryMoves = 0;
         let isCheckingMemoryPair = false;
 
-        // Configurações do Jogo da Bolha
-        let bubbleScore = 0;
-        let bubbleTargetQuestions = 5;
-        let bubbleCurrentIndex = 0;
-        let bubbleCorrectAnswer = 0;
-        let bubbleGeneratorInterval = null;
-        let currentBubbleFactors = { a: 1, b: 1 };
+        // CONFIGURAÇÕES NOVAS: Jogo do Monstrinho Nham-Nham
+        let monsterScore = 0;
+        let monsterTotalQuestions = 5;
+        let monsterCurrentIndex = 0;
+        let monsterCorrectAnswer = 0;
+        let currentMonsterQuestionText = '';
+        let monsterIsEvaluating = false;
+
+        // Frases engraçadas que o monstrinho fala
+        const monsterHappyQuotes = [
+            "Huuuum, delicioso! Quero mais!",
+            "Nhac! Esse cérebro de biscoito é muito bom!",
+            "Croc! Croc! Você é um gênio da tabuada!",
+            "Uau! Minha barriga matemática agradece!",
+            "Aii sim! Super saboroso!"
+        ];
+        const monsterSadQuotes = [
+            "Eca! Esse número me deu dor de barriga!",
+            "Bleeeh! Errou o tempero desse biscoito!",
+            "Ué? Esse biscoito está azedo de erro!",
+            "Ai! Quase mordi minha própria língua!",
+            "Nãoooo! Biscoito de erro não entra aqui!"
+        ];
 
 
         // ATUALIZAÇÃO E CONTROLE DE ESTRELAS
@@ -655,14 +734,13 @@
         function showScreen(screenId) {
             // Ocultar todas as telas
             document.getElementById('screen-home').classList.add('hidden');
-            document.getElementById('screen-bubble').classList.add('hidden');
+            document.getElementById('screen-monster').classList.add('hidden');
             document.getElementById('screen-memory').classList.add('hidden');
             document.getElementById('screen-quiz').classList.add('hidden');
             document.getElementById('screen-training').classList.add('hidden');
             document.getElementById('screen-result').classList.add('hidden');
 
             // Parar loops e intervalos que possam estar ativos
-            clearInterval(bubbleGeneratorInterval);
             clearInterval(quizTimerInterval);
 
             // Mostrar tela ativa
@@ -685,8 +763,8 @@
 
         function restartCurrentGame() {
             playSound('click');
-            if (currentGameMode === 'bubble') {
-                startBubbleGame();
+            if (currentGameMode === 'monster') {
+                startMonsterGame();
             } else if (currentGameMode === 'memory') {
                 startMemoryGame();
             } else if (currentGameMode === 'quiz') {
@@ -700,187 +778,182 @@
 
 
         // ==========================================
-        //  1. JOGO DA BOLHA (BUBBLE POP GAME)
+        //  1. MONSTRINHO COMILÃO (NHAM-NHAM GAME)
         // ==========================================
-        function startBubbleGame() {
+        function startMonsterGame() {
             playSound('click');
-            currentGameMode = 'bubble';
-            bubbleScore = 0;
-            bubbleCurrentIndex = 0;
+            currentGameMode = 'monster';
+            monsterScore = 0;
+            monsterCurrentIndex = 0;
             currentAnswersLog = [];
-            document.getElementById('bubble-score').textContent = `0/${bubbleTargetQuestions}`;
-            document.getElementById('bubble-instruction').classList.remove('hidden');
-            
-            // Limpa a área do jogo de bolhas antigas
-            const bubbleArea = document.getElementById('bubble-area');
-            const instructions = document.getElementById('bubble-instruction');
-            bubbleArea.innerHTML = '';
-            bubbleArea.appendChild(instructions); // mantém o card de instrução
+            monsterIsEvaluating = false;
 
-            showScreen('bubble');
+            // Restaura visual padrão do monstro
+            setMonsterState('idle');
+            document.getElementById('monster-bubble-speak').textContent = "Estou com tanta fome... Nhac!";
+            document.getElementById('monster-progress-text').textContent = `0/${monsterTotalQuestions}`;
+
+            showScreen('monster');
+            generateMonsterQuestion();
         }
 
-        function startActualBubbleRound() {
-            playSound('click');
-            document.getElementById('bubble-instruction').classList.add('hidden');
-            generateBubbleQuestion();
-        }
-
-        function generateBubbleQuestion() {
-            // Se já respondeu o total pretendido de questões da rodada
-            if (bubbleCurrentIndex >= bubbleTargetQuestions) {
-                endBubbleGame();
+        function generateMonsterQuestion() {
+            if (monsterCurrentIndex >= monsterTotalQuestions) {
+                endMonsterGame();
                 return;
             }
 
-            // Garante limpar bolhas anteriores
-            const bubbleArea = document.getElementById('bubble-area');
-            bubbleArea.querySelectorAll('.bubble-element').forEach(el => el.remove());
-            clearInterval(bubbleGeneratorInterval);
+            monsterIsEvaluating = false;
+            document.getElementById('monster-progress-text').textContent = `${monsterCurrentIndex + 1}/${monsterTotalQuestions}`;
 
-            // Escolhe fatores aleatórios da tabuada (do 2 ao 9)
+            // Seleciona uma tabuada divertida (do 2 ao 9)
             const a = Math.floor(Math.random() * 8) + 2;
             const b = Math.floor(Math.random() * 9) + 1;
-            bubbleCorrectAnswer = a * b;
-            currentBubbleFactors = { a, b };
+            monsterCorrectAnswer = a * b;
+            currentMonsterQuestionText = `${a} x ${b}`;
 
-            document.getElementById('bubble-question').innerHTML = `Estoure a bolha com o resultado de: <span class="text-pink-400 font-extrabold text-2xl">${a} x ${b}</span>`;
+            document.getElementById('monster-question-label').innerHTML = `Alimente com: <span class="text-pink-400 font-extrabold text-2xl">${currentMonsterQuestionText}</span>`;
 
-            // Gerador contínuo de bolhas na tela
-            spawnBubble(bubbleCorrectAnswer, true); // Garante a correta de início
+            // Gera 4 biscoitos de opções (1 correta e 3 erradas)
+            const options = new Set([monsterCorrectAnswer]);
+            while (options.size < 4) {
+                const offset = (Math.floor(Math.random() * 4) + 1) * (Math.random() > 0.5 ? 1 : -1);
+                const wrong = Math.max(1, monsterCorrectAnswer + offset);
+                options.add(wrong);
+            }
+
+            const cookiesArray = Array.from(options).sort(() => Math.random() - 0.5);
             
-            let spawns = 0;
-            bubbleGeneratorInterval = setInterval(() => {
-                // Alterna entre gerar erradas ou certas adicionais
-                const isCorrect = Math.random() < 0.25; 
-                let bubbleVal;
-                
-                if (isCorrect) {
-                    bubbleVal = bubbleCorrectAnswer;
-                } else {
-                    // Gera uma resposta plausível/errada perto da correta
-                    const offset = (Math.floor(Math.random() * 5) + 1) * (Math.random() > 0.5 ? 1 : -1);
-                    bubbleVal = Math.max(1, bubbleCorrectAnswer + offset);
-                    if (bubbleVal === bubbleCorrectAnswer) bubbleVal += 2;
-                }
+            // Renderiza os biscoitos na tela
+            const container = document.getElementById('cookie-container');
+            container.innerHTML = '';
 
-                spawnBubble(bubbleVal, bubbleVal === bubbleCorrectAnswer);
-                spawns++;
+            cookiesArray.forEach(val => {
+                const button = document.createElement('button');
+                // Estilo amigável de biscoito de chocolate
+                button.className = "cookie-btn bg-amber-700/90 hover:bg-amber-600 hover:scale-105 active:scale-95 text-white border-4 border-amber-800 rounded-full py-4 text-2xl font-black shadow-lg relative overflow-hidden transition-all duration-150 flex flex-col items-center justify-center min-h-[84px]";
                 
-                if (spawns > 15) { // Limita spawns excessivos para não sobrecarregar
-                    clearInterval(bubbleGeneratorInterval);
-                }
-            }, 1200);
+                // Pepitas de chocolate de mentira (bolinhas escuras para parecer cookie de verdade!)
+                button.innerHTML = `
+                    <span class="absolute top-2 left-3 w-2 h-2 rounded-full bg-amber-950"></span>
+                    <span class="absolute bottom-2 right-4 w-1.5 h-1.5 rounded-full bg-amber-950"></span>
+                    <span class="absolute top-4 right-2 w-2 h-2 rounded-full bg-amber-950"></span>
+                    <span class="absolute bottom-4 left-2 w-2 h-2 rounded-full bg-amber-950"></span>
+                    <span class="z-10">${val}</span>
+                `;
+
+                button.onclick = () => feedMonster(val);
+                container.appendChild(button);
+            });
         }
 
-        function spawnBubble(value, isCorrect) {
-            const bubbleArea = document.getElementById('bubble-area');
-            if (!bubbleArea) return;
+        function feedMonster(selectedVal) {
+            if (monsterIsEvaluating) return;
+            monsterIsEvaluating = true;
 
-            const bubble = document.createElement('div');
-            bubble.className = 'bubble-element absolute bubble-anim rounded-full flex items-center justify-center font-bold text-xl cursor-pointer select-none transition-transform hover:scale-110 shadow-lg';
-            
-            // Design visual fofinho e brilhante para as bolhas
-            bubble.style.width = '64px';
-            bubble.style.height = '64px';
-            bubble.style.left = `${Math.random() * 85 + 5}%`;
-            bubble.style.bottom = '-80px';
-            
-            // Cores das bolhas
-            const colorHue = Math.floor(Math.random() * 360);
-            bubble.style.background = `radial-gradient(circle at 30% 30%, hsla(${colorHue}, 80%, 75%, 0.9), hsla(${colorHue}, 80%, 45%, 0.4))`;
-            bubble.style.border = `2px solid hsla(${colorHue}, 80%, 80%, 0.8)`;
-            bubble.style.color = '#ffffff';
-            bubble.style.textShadow = '1px 1px 2px rgba(0,0,0,0.6)';
-            
-            // Define o número visível na bolha
-            bubble.textContent = value;
+            const isCorrect = (selectedVal === monsterCorrectAnswer);
+            const monsterVisual = document.getElementById('monster-visual-container');
+            const speakBubble = document.getElementById('monster-bubble-speak');
 
-            // Evento de clique para estourar
-            bubble.addEventListener('mousedown', (e) => {
-                e.stopPropagation();
-                popBubble(bubble, value, isCorrect);
+            // Bloqueia cliques temporários nos outros biscoitos
+            document.querySelectorAll('.cookie-btn').forEach(btn => btn.disabled = true);
+
+            currentAnswersLog.push({
+                question: currentMonsterQuestionText,
+                userAnswer: selectedVal,
+                correctAnswer: monsterCorrectAnswer,
+                isCorrect: isCorrect
             });
-            bubble.addEventListener('touchstart', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                popBubble(bubble, value, isCorrect);
-            });
-
-            bubbleArea.appendChild(bubble);
-
-            // Se a bolha sair da tela sem clique e for a correta, força nova rodada depois de um tempo
-            setTimeout(() => {
-                if (bubble.parentNode && isCorrect) {
-                    bubble.remove();
-                    // Se a correta subiu e sumiu, gera de novo para o jogador não travar
-                    spawnBubble(bubbleCorrectAnswer, true);
-                } else if (bubble.parentNode) {
-                    bubble.remove();
-                }
-            }, 6200);
-        }
-
-        function popBubble(bubbleEl, val, isCorrect) {
-            // Animação de estouro rápida
-            playSound('pop');
-            bubbleEl.style.transform = 'scale(1.4)';
-            bubbleEl.style.opacity = '0';
-            setTimeout(() => bubbleEl.remove(), 150);
-
-            const qText = `${currentBubbleFactors.a} x ${currentBubbleFactors.b}`;
 
             if (isCorrect) {
-                playSound('correct');
-                bubbleScore++;
-                currentAnswersLog.push({
-                    question: qText,
-                    userAnswer: val,
-                    correctAnswer: bubbleCorrectAnswer,
-                    isCorrect: true
-                });
-                
-                // Animação de feedback verde na borda da tela
-                const board = document.getElementById('bubble-area');
-                board.classList.add('border-green-500');
-                setTimeout(() => board.classList.remove('border-green-500'), 500);
+                monsterScore++;
+                // Som e animação de mastigação feliz!
+                playSound('crunch');
+                setMonsterState('chewing');
+                monsterVisual.classList.add('chewing');
+                speakBubble.textContent = monsterHappyQuotes[Math.floor(Math.random() * monsterHappyQuotes.length)];
+                speakBubble.className = "bg-green-500 text-white px-4 py-2 rounded-2xl border border-green-300 text-sm font-bold absolute top-4 left-4 scale-105 transition-all";
 
-                bubbleCurrentIndex++;
-                document.getElementById('bubble-score').textContent = `${bubbleScore}/${bubbleTargetQuestions}`;
-                generateBubbleQuestion();
+                setTimeout(() => {
+                    playSound('burp'); // Som engraçado ao engolir!
+                    monsterVisual.classList.remove('chewing');
+                    setMonsterState('satisfied');
+                }, 900);
+
             } else {
-                playSound('wrong');
-                currentAnswersLog.push({
-                    question: qText,
-                    userAnswer: val,
-                    correctAnswer: bubbleCorrectAnswer,
-                    isCorrect: false
-                });
+                // Som de cuspir e animação de nojo!
+                playSound('spit');
+                setMonsterState('shuddering');
+                monsterVisual.classList.add('shuddering');
+                speakBubble.textContent = monsterSadQuotes[Math.floor(Math.random() * monsterSadQuotes.length)];
+                speakBubble.className = "bg-red-500 text-white px-4 py-2 rounded-2xl border border-red-300 text-sm font-bold absolute top-4 left-4 scale-105 transition-all animate-bounce";
 
-                // Feedback vermelho piscando
-                const board = document.getElementById('bubble-area');
-                board.classList.add('border-red-500');
-                setTimeout(() => board.classList.remove('border-red-500'), 500);
+                setTimeout(() => {
+                    monsterVisual.classList.remove('shuddering');
+                }, 800);
+            }
 
-                bubbleCurrentIndex++;
-                document.getElementById('bubble-score').textContent = `${bubbleScore}/${bubbleTargetQuestions}`;
-                generateBubbleQuestion();
+            // Aguarda a animação engraçada acabar para passar para a próxima pergunta
+            setTimeout(() => {
+                monsterCurrentIndex++;
+                setMonsterState('idle');
+                speakBubble.textContent = "Nhac! Manda mais comida!";
+                speakBubble.className = "bg-indigo-900 text-indigo-100 px-4 py-2 rounded-2xl border border-indigo-700 text-sm font-bold animate-pulse absolute top-4 left-4";
+                generateMonsterQuestion();
+            }, 2500);
+        }
+
+        // Altera as expressões do SVG do Monstrinho dinamicamente de forma engraçada!
+        function setMonsterState(state) {
+            const body = document.getElementById('monster-body');
+            const mouth = document.getElementById('monster-mouth');
+            const pupilLeft = document.getElementById('pupil-left');
+            const pupilRight = document.getElementById('pupil-right');
+            const tongue = document.getElementById('monster-tongue');
+
+            if (state === 'idle') {
+                body.setAttribute('fill', '#a855f7'); // Roxo padrão
+                mouth.setAttribute('d', 'M 35 60 Q 50 78 65 60 Z'); // Sorriso faminto
+                mouth.setAttribute('fill', '#1e1b4b');
+                pupilLeft.setAttribute('cy', '40');
+                pupilRight.setAttribute('cy', '40');
+                if (tongue) tongue.style.display = 'block';
+            } 
+            else if (state === 'chewing') {
+                body.setAttribute('fill', '#c084fc'); // Roxo brilhante
+                mouth.setAttribute('d', 'M 35 62 Q 50 62 65 62 Z'); // Boca fechada mastigando
+                pupilLeft.setAttribute('cy', '38');
+                pupilRight.setAttribute('cy', '38');
+                if (tongue) tongue.style.display = 'none';
+            } 
+            else if (state === 'satisfied') {
+                body.setAttribute('fill', '#a855f7');
+                mouth.setAttribute('d', 'M 35 65 Q 50 82 65 65 Z'); // Sorrisão enorme
+                pupilLeft.setAttribute('cy', '42');
+                pupilRight.setAttribute('cy', '42');
+                if (tongue) tongue.style.display = 'block';
+            } 
+            else if (state === 'shuddering') {
+                body.setAttribute('fill', '#10b981'); // Fica verde de nojo!
+                mouth.setAttribute('d', 'M 35 68 Q 50 50 65 68 Z'); // Boca torta de desgosto
+                mouth.setAttribute('fill', '#064e3b');
+                pupilLeft.setAttribute('cy', '35'); // Olhos virando para cima
+                pupilRight.setAttribute('cy', '35');
+                if (tongue) tongue.style.display = 'none';
             }
         }
 
-        function endBubbleGame() {
-            clearInterval(bubbleGeneratorInterval);
+        function endMonsterGame() {
             playSound('victory');
-            
-            // Estrelas com base no rendimento
-            const starsWon = bubbleScore * 2;
+            // Ganha 3 estrelas para cada acerto no monstrinho
+            const starsWon = monsterScore * 3;
             updateGlobalStars(starsWon);
 
             displayResults(
-                'Parabéns pelo Estouro de Bolhas!',
-                `Você é fera nas bolhas de tabuada!`,
-                bubbleTargetQuestions,
-                bubbleScore,
+                'Comida Espacial Pronta!',
+                `O monstrinho Nham-Nham comeu muito bem graças a você!`,
+                monsterTotalQuestions,
+                monsterScore,
                 starsWon
             );
         }
