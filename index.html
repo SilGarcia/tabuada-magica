@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabuada Mágica & Desafios Matemáticos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka para um visual infantil e moderno -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para ícones divertidos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind Custom Configuration para fontes -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Fredoka', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos adicionais para animações e efeitos visuais mágicos */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+        }
+        
+        .bubble-anim {
+            animation: floatUp 6s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(110%) scale(1);
+                opacity: 0.9;
+            }
+            80% {
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(-20%) scale(0.9);
+                opacity: 0;
+            }
+        }
+
+        /* Efeito de virar carta (Jogo da memória) */
+        .flip-card {
+            background-color: transparent;
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 1rem;
+        }
+        .flip-card-front {
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            color: white;
+        }
+        .flip-card-back {
+            background: white;
+            color: #1e1b4b;
+            transform: rotateY(180deg);
+            border: 3px solid #a855f7;
+        }
+        
+        /* Custom scrollbar para parecer um jogo moderno */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e1b4b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a855f7;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ec4899;
+        }
+    </style>
+</head>
+<body class="bg-indigo-950 text-white min-h-screen font-sans flex flex-col justify-between overflow-x-hidden bg-cover bg-no-repeat bg-fixed" style="background-image: radial-gradient(circle at top right, #2e1065, #0f172a, #1e1b4b);">
+
+    <!-- Sons do Jogo via Web Audio API (Sem arquivos externos!) -->
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'pop') {
+                // Som de estourar bolha
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            } else if (type === 'correct') {
+                // Som de resposta correta (sucesso melódico)
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'wrong') {
+                // Som de erro (baixo e descendente)
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(110, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'click') {
+                // Clique simples de botão
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            } else if (type === 'victory') {
+                // Fanfarra de vitória
+                const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const noteOsc = audioCtx.createOscillator();
+                    const noteGain = audioCtx.createGain();
+                    noteOsc.connect(noteGain);
+                    noteGain.connect(audioCtx.destination);
+                    noteOsc.type = 'triangle';
+                    noteOsc.frequency.setValueAtTime(freq, audioCtx.currentTime + (idx * 0.08));
+                    noteGain.gain.setValueAtTime(0.15, audioCtx.currentTime + (idx * 0.08));
+                    noteGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + (idx * 0.08) + 0.2);
+                    noteOsc.start(audioCtx.currentTime + (idx * 0.08));
+                    noteOsc.stop(audioCtx.currentTime + (idx * 0.08) + 0.2);
+                });
+            }
+        }
+    </script>
+
+    <!-- Header Principal -->
+    <header class="container mx-auto px-4 py-5 flex flex-col md:flex-row justify-between items-center border-b border-indigo-900 gap-4">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="showScreen('home')">
+            <div class="bg-gradient-to-tr from-pink-500 to-yellow-400 p-3 rounded-2xl shadow-lg shadow-pink-500/20 transform hover:scale-105 transition-all">
+                <i class="fa-solid fa-wand-magic-sparkles text-2xl text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-pink-400 via-purple-300 to-indigo-200">
+                    TABUADA MÁGICA
+                </h1>
+                <p class="text-xs text-purple-300 tracking-widest font-semibold uppercase">O laboratório dos mestres matemáticos</p>
+            </div>
+        </div>
+        
+        <!-- Placar Geral de Estrelas -->
+        <div class="flex items-center gap-4">
+            <div class="glass-panel px-4 py-2 rounded-full flex items-center gap-2 text-yellow-400 shadow-md">
+                <i class="fa-solid fa-star text-xl animate-pulse"></i>
+                <span class="font-bold text-lg" id="global-stars">0</span>
+                <span class="text-xs text-gray-300">Estrelas</span>
+            </div>
+            <button onclick="resetGlobalStars()" class="text-xs text-purple-300 hover:text-pink-400 transition-colors" title="Zerar progresso">
+                <i class="fa-solid fa-rotate-right"></i> Reiniciar
+            </button>
+        </div>
+    </header>
+
+    <!-- ÁREA DE CONTEÚDO PRINCIPAL (Telas Alternáveis) -->
+    <main class="container mx-auto px-4 py-8 flex-grow flex items-center justify-center">
+
+        <!-- TELA 1: HOME (Painel de Seleção de Jogos e Modos) -->
+        <div id="screen-home" class="w-full max-w-6xl space-y-12 transition-all duration-300">
+            <!-- Banner de Boas-vindas -->
+            <div class="text-center space-y-4">
+                <h2 class="text-4xl md:text-5xl font-extrabold text-white leading-tight">
+                    Qual será o seu <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-yellow-300">Desafio de Hoje</span>?
+                </h2>
+                <p class="text-indigo-200 text-lg max-w-2xl mx-auto">
+                    Escolha um dos jogos fantásticos abaixo para treinar tabuada, ou vá direto para o laboratório de todas as operações!
+                </p>
+            </div>
+
+            <!-- Seção 1: Jogos Criativos de Tabuada -->
+            <div class="space-y-6">
+                <h3 class="text-2xl font-bold flex items-center gap-2 text-pink-400 border-b border-indigo-900 pb-2">
+                    <i class="fa-solid fa-gamepad"></i> Jogos Criativos de Tabuada
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Jogo 1: Estouro de Bolhas -->
+                    <div class="glass-panel rounded-3xl p-6 flex flex-col justify-between hover:scale-[1.03] transition-all hover:shadow-2xl hover:shadow-purple-500/10 border-pink-500/30 group">
+                        <div>
+                            <div class="bg-pink-500/20 text-pink-400 w-12 h-12 rounded-2xl flex items-center justify-center mb-4 group-hover:animate-bounce">
+                                <i class="fa-solid fa-circle-dot text-2xl"></i>
+                            </div>
+                            <h4 class="text-xl font-bold mb-2">Jogo da Bolha</h4>
+                            <p class="text-indigo-200 text-sm mb-4">Estoure as bolhas voadoras corretas antes que elas sumam da tela! Rápido e emocionante.</p>
+                        </div>
+                        <button onclick="startBubbleGame()" class="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 py-3 rounded-xl font-bold transition-all shadow-lg shadow-pink-500/20 active:scale-95">
+                            Jogar Agora <i class="fa-solid fa-play ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- Jogo 2: Jogo da Memória -->
+                    <div class="glass-panel rounded-3xl p-6 flex flex-col justify-between hover:scale-[1.03] transition-all hover:shadow-2xl hover:shadow-purple-500/10 border-purple-500/30 group">
+                        <div>
+                            <div class="bg-purple-500/20 text-purple-400 w-12 h-12 rounded-2xl flex items-center justify-center mb-4 group-hover:animate-bounce">
+                                <i class="fa-solid fa-clone text-2xl"></i>
+                            </div>
+                            <h4 class="text-xl font-bold mb-2">Jogo da Memória</h4>
+                            <p class="text-indigo-200 text-sm mb-4">Encontre as multiplicações certas que combinam com seus respectivos resultados. Treina o cérebro!</p>
+                        </div>
+                        <button onclick="startMemoryGame()" class="w-full bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 py-3 rounded-xl font-bold transition-all shadow-lg shadow-purple-500/20 active:scale-95">
+                            Jogar Agora <i class="fa-solid fa-play ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- Jogo 3: Quiz Express -->
+                    <div class="glass-panel rounded-3xl p-6 flex flex-col justify-between hover:scale-[1.03] transition-all hover:shadow-2xl hover:shadow-purple-500/10 border-yellow-500/30 group">
+                        <div>
+                            <div class="bg-yellow-500/20 text-yellow-400 w-12 h-12 rounded-2xl flex items-center justify-center mb-4 group-hover:animate-bounce">
+                                <i class="fa-solid fa-stopwatch text-2xl"></i>
+                            </div>
+                            <h4 class="text-xl font-bold mb-2">Quiz Estelar</h4>
+                            <p class="text-indigo-200 text-sm mb-4">Responda as questões de múltipla escolha o mais rápido possível para ganhar o bônus de tempo!</p>
+                        </div>
+                        <button onclick="startQuizGame()" class="w-full bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-600 hover:to-amber-700 py-3 rounded-xl font-bold text-slate-900 transition-all shadow-lg shadow-yellow-500/20 active:scale-95">
+                            Jogar Agora <i class="fa-solid fa-play ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seção 2: Laboratório de Treino Completo (Operações Gerais) -->
+            <div class="space-y-6">
+                <h3 class="text-2xl font-bold flex items-center gap-2 text-cyan-400 border-b border-indigo-900 pb-2">
+                    <i class="fa-solid fa-flask"></i> Laboratório de Treino: Todas as Operações
+                </h3>
+                <div class="glass-panel rounded-3xl p-8 border-cyan-500/20">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-4">
+                            <h4 class="text-2xl font-extrabold text-cyan-300">Treino Customizado</h4>
+                            <p class="text-indigo-200 text-sm">
+                                Monte seu próprio teste escolhendo uma ou mais das 4 operações matemáticas. Perfeito para desafiar seus limites e gabaritar na escola!
+                            </p>
+                            <div class="flex flex-wrap gap-2 pt-2">
+                                <span class="bg-indigo-900/60 text-indigo-200 text-xs px-3 py-1.5 rounded-full border border-indigo-700"><i class="fa-solid fa-plus text-green-400 mr-1"></i> Adição</span>
+                                <span class="bg-indigo-900/60 text-indigo-200 text-xs px-3 py-1.5 rounded-full border border-indigo-700"><i class="fa-solid fa-minus text-red-400 mr-1"></i> Subtração</span>
+                                <span class="bg-indigo-900/60 text-indigo-200 text-xs px-3 py-1.5 rounded-full border border-indigo-700"><i class="fa-solid fa-xmark text-yellow-400 mr-1"></i> Multiplicação</span>
+                                <span class="bg-indigo-900/60 text-indigo-200 text-xs px-3 py-1.5 rounded-full border border-indigo-700"><i class="fa-solid fa-divide text-cyan-400 mr-1"></i> Divisão</span>
+                            </div>
+                        </div>
+                        
+                        <div class="lg:col-span-7 bg-indigo-950/70 p-6 rounded-2xl border border-indigo-800 space-y-6">
+                            <div>
+                                <label class="block text-sm font-semibold mb-3 text-cyan-200">1. Escolha a Operação:</label>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                    <button onclick="selectTrainingOp('addition')" id="btn-op-addition" class="training-op-btn p-3 rounded-xl bg-indigo-900 hover:bg-indigo-800 border-2 border-transparent transition-all flex flex-col items-center gap-1">
+                                        <i class="fa-solid fa-plus text-xl text-green-400"></i>
+                                        <span class="text-xs font-bold">Adição</span>
+                                    </button>
+                                    <button onclick="selectTrainingOp('subtraction')" id="btn-op-subtraction" class="training-op-btn p-3 rounded-xl bg-indigo-900 hover:bg-indigo-800 border-2 border-transparent transition-all flex flex-col items-center gap-1">
+                                        <i class="fa-solid fa-minus text-xl text-red-400"></i>
+                                        <span class="text-xs font-bold">Subtração</span>
+                                    </button>
+                                    <button onclick="selectTrainingOp('multiplication')" id="btn-op-multiplication" class="training-op-btn p-3 rounded-xl bg-indigo-900 hover:bg-indigo-800 border-2 border-transparent transition-all flex flex-col items-center gap-1">
+                                        <i class="fa-solid fa-xmark text-xl text-yellow-400"></i>
+                                        <span class="text-xs font-bold">Multiplicação</span>
+                                    </button>
+                                    <button onclick="selectTrainingOp('division')" id="btn-op-division" class="training-op-btn p-3 rounded-xl bg-indigo-900 hover:bg-indigo-800 border-2 border-transparent transition-all flex flex-col items-center gap-1">
+                                        <i class="fa-solid fa-divide text-xl text-cyan-400"></i>
+                                        <span class="text-xs font-bold">Divisão</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2 text-cyan-200">2. Nível de Dificuldade:</label>
+                                    <select id="training-difficulty" class="w-full bg-indigo-900 border border-indigo-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 text-white font-semibold">
+                                        <option value="easy">Fácil (Números até 10)</option>
+                                        <option value="medium" selected>Médio (Números até 50)</option>
+                                        <option value="hard">Difícil (Números até 100)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-2 text-cyan-200">3. Quantas Perguntas?</label>
+                                    <select id="training-count" class="w-full bg-indigo-900 border border-indigo-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-cyan-400 text-white font-semibold">
+                                        <option value="5">5 Perguntas rápidos</option>
+                                        <option value="10" selected>10 Perguntas padrão</option>
+                                        <option value="20">20 Super Desafio</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button onclick="startTrainingGame()" class="w-full bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-900 font-extrabold py-4 rounded-xl shadow-lg shadow-cyan-400/20 hover:scale-[1.01] active:scale-95 transition-all text-center">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> INICIAR LABORATÓRIO DE TREINO
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- TELA 2: JOGO DA BOLHA (Bubble Pop Game) -->
+        <div id="screen-bubble" class="w-full max-w-4xl hidden space-y-6 transition-all duration-300">
+            <!-- Cabeçalho do jogo -->
+            <div class="flex justify-between items-center bg-indigo-950/80 p-4 rounded-2xl border border-pink-500/30">
+                <button onclick="confirmExit()" class="bg-red-500/20 hover:bg-red-500/40 text-red-300 px-4 py-2 rounded-xl text-sm font-bold transition-colors">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Sair do Jogo
+                </button>
+                <div class="text-center">
+                    <span class="text-xs uppercase text-pink-400 tracking-widest font-bold">Jogo da Bolha</span>
+                    <h3 class="text-xl font-bold" id="bubble-question">Estoure a bolha com o resultado de: 5 x 6</h3>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <p class="text-xs text-gray-300">Acertos</p>
+                        <p class="text-lg font-bold text-green-400" id="bubble-score">0/5</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Área de Jogo onde as bolhas vão subir -->
+            <div id="bubble-area" class="relative w-full h-[55vh] bg-slate-950/80 border-2 border-indigo-800 rounded-3xl overflow-hidden shadow-2xl">
+                <!-- Bolhas flutuantes criadas via JS -->
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.08)_0,transparent_100%)]"></div>
+                
+                <!-- Guia de instruções inicial -->
+                <div id="bubble-instruction" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-indigo-950/90 z-20">
+                    <div class="text-6xl text-pink-500 animate-bounce mb-4">
+                        <i class="fa-solid fa-circle-dot"></i>
+                    </div>
+                    <h4 class="text-2xl font-bold mb-2">Regras do Jogo da Bolha!</h4>
+                    <p class="text-indigo-200 max-w-md mb-6">
+                        Uma conta de multiplicação aparecerá no topo. Bolhas com diversos números vão subir flutuando. Clique/toque APENAS na bolha que tiver a resposta correta! Evite as erradas para não perder pontuação.
+                    </p>
+                    <button onclick="startActualBubbleRound()" class="bg-pink-500 hover:bg-pink-600 text-white px-8 py-4 rounded-2xl font-bold text-lg transition-transform active:scale-95 shadow-lg shadow-pink-500/30">
+                        Começar Desafio!
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- TELA 3: JOGO DA MEMÓRIA (Memory Game) -->
+        <div id="screen-memory" class="w-full max-w-4xl hidden space-y-6 transition-all duration-300">
+            <!-- Cabeçalho do jogo -->
+            <div class="flex justify-between items-center bg-indigo-950/80 p-4 rounded-2xl border border-purple-500/30">
+                <button onclick="confirmExit()" class="bg-red-500/20 hover:bg-red-500/40 text-red-300 px-4 py-2 rounded-xl text-sm font-bold transition-colors">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Sair do Jogo
+                </button>
+                <div class="text-center">
+                    <span class="text-xs uppercase text-purple-400 tracking-widest font-bold">Jogo da Memória</span>
+                    <h3 class="text-lg font-bold">Encontre os pares de multiplicação e resultados!</h3>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <p class="text-xs text-gray-300">Movimentos</p>
+                        <p class="text-lg font-bold text-purple-400" id="memory-moves">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabuleiro das cartas -->
+            <div id="memory-board" class="grid grid-cols-3 sm:grid-cols-4 gap-4 p-4 bg-indigo-950/40 rounded-3xl min-h-[450px]">
+                <!-- Cartões dinâmicos aqui -->
+            </div>
+        </div>
+
+
+        <!-- TELA 4: QUIZ EXPRESS (Quiz Game) -->
+        <div id="screen-quiz" class="w-full max-w-2xl hidden space-y-6 transition-all duration-300">
+            <!-- Cabeçalho do Quiz -->
+            <div class="flex justify-between items-center bg-indigo-950/80 p-4 rounded-2xl border border-yellow-500/30">
+                <button onclick="confirmExit()" class="bg-red-500/20 hover:bg-red-500/40 text-red-300 px-4 py-2 rounded-xl text-sm font-bold transition-colors">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Sair
+                </button>
+                <div class="text-center">
+                    <span class="text-xs uppercase text-yellow-400 tracking-widest font-bold">Quiz Estelar</span>
+                    <h3 class="text-lg font-bold" id="quiz-progress-text">Pergunta 1 de 10</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-fire text-yellow-400"></i>
+                    <span class="font-bold" id="quiz-score">0 pts</span>
+                </div>
+            </div>
+
+            <!-- Barra de tempo restante -->
+            <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden">
+                <div id="quiz-timer-bar" class="bg-gradient-to-r from-yellow-400 to-amber-500 h-full w-full transition-all duration-100 ease-linear"></div>
+            </div>
+
+            <!-- Cartão da Pergunta -->
+            <div class="glass-panel rounded-3xl p-8 text-center space-y-6 relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 bg-yellow-500/10 w-40 h-40 rounded-full blur-2xl"></div>
+                <span class="bg-indigo-900 text-yellow-300 text-xs px-3 py-1.5 rounded-full border border-indigo-700 font-bold uppercase tracking-wider">Multiplicação</span>
+                <h4 class="text-5xl font-extrabold tracking-wide my-4" id="quiz-question">7 x 8 = ?</h4>
+                <p class="text-indigo-200 text-sm">Selecione uma das alternativas abaixo!</p>
+            </div>
+
+            <!-- Grid de Opções -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="quiz-options-container">
+                <!-- Botões de opções dinâmicas -->
+            </div>
+        </div>
+
+
+        <!-- TELA 5: LABORATÓRIO DE TREINO (Training Game) -->
+        <div id="screen-training" class="w-full max-w-2xl hidden space-y-6 transition-all duration-300">
+            <!-- Cabeçalho do Jogo de Treino -->
+            <div class="flex justify-between items-center bg-indigo-950/80 p-4 rounded-2xl border border-cyan-500/30">
+                <button onclick="confirmExit()" class="bg-red-500/20 hover:bg-red-500/40 text-red-300 px-4 py-2 rounded-xl text-sm font-bold transition-colors">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Parar Treino
+                </button>
+                <div class="text-center">
+                    <span class="text-xs uppercase text-cyan-300 tracking-widest font-bold" id="training-type-label">Treino de Operações</span>
+                    <h3 class="text-lg font-bold" id="training-progress">Questão 1 de 10</h3>
+                </div>
+                <div class="flex items-center gap-2 bg-indigo-900/60 px-3 py-1.5 rounded-full border border-indigo-700">
+                    <i class="fa-solid fa-check text-green-400"></i>
+                    <span class="font-bold" id="training-correct-counter">0</span>
+                </div>
+            </div>
+
+            <!-- Painel Central da Conta -->
+            <div class="glass-panel rounded-3xl p-8 text-center space-y-6 relative overflow-hidden">
+                <!-- Ícone flutuante representativo do modo atual -->
+                <div class="flex justify-center mb-2">
+                    <div id="training-math-icon" class="w-16 h-16 rounded-2xl bg-indigo-900/60 border border-indigo-700 flex items-center justify-center text-3xl">
+                        <!-- ícone dinâmico -->
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <h4 class="text-5xl font-extrabold tracking-wide" id="training-math-question">12 + 15 = ?</h4>
+                    <p class="text-indigo-200 text-sm">Digite a sua resposta na caixa abaixo e pressione Enviar!</p>
+                </div>
+
+                <!-- Formulário de Resposta para digitação pelo usuário -->
+                <div class="max-w-xs mx-auto">
+                    <input type="number" id="training-answer-input" class="w-full text-center bg-indigo-950 border-3 border-indigo-700 hover:border-cyan-400 focus:border-cyan-400 rounded-2xl py-4 text-3xl font-extrabold text-white focus:outline-none transition-all placeholder-indigo-800" placeholder="?" min="0" required>
+                    <button id="btn-submit-answer" onclick="submitTrainingAnswer()" class="w-full mt-4 bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-900 font-extrabold py-3.5 rounded-2xl shadow-lg hover:scale-[1.01] active:scale-95 transition-all text-lg">
+                        Confirmar Resposta <i class="fa-solid fa-chevron-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Feedback da Resposta Anterior (Sucesso / Correção) -->
+            <div id="training-feedback" class="hidden rounded-2xl p-4 text-center font-bold transition-all transform scale-95 duration-200">
+                <!-- Mensagem gerada pelo JS -->
+            </div>
+        </div>
+
+
+        <!-- TELA 6: RESULTADO FINAL DO DESAFIO (Result Dashboard) -->
+        <div id="screen-result" class="w-full max-w-2xl hidden space-y-6 transition-all duration-300">
+            <div class="glass-panel rounded-3xl p-8 text-center space-y-8 relative overflow-hidden border-2 border-purple-500/30">
+                
+                <!-- Confetes e Luzes Decorativas -->
+                <div class="absolute -top-10 -left-10 bg-purple-500/10 w-40 h-40 rounded-full blur-3xl"></div>
+                <div class="absolute -bottom-10 -right-10 bg-pink-500/10 w-40 h-40 rounded-full blur-3xl"></div>
+
+                <div class="space-y-2">
+                    <div class="text-6xl text-yellow-400 mx-auto animate-bounce mb-4" id="result-trophy-icon">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h3 class="text-3xl font-extrabold" id="result-title">Incrível! Super Desafio Concluído</h3>
+                    <p class="text-indigo-200 text-sm" id="result-subtitle">Você demonstrou excelentes habilidades matemáticas!</p>
+                </div>
+
+                <!-- Estatísticas de Desempenho -->
+                <div class="grid grid-cols-3 gap-4 bg-indigo-950/60 p-4 rounded-2xl border border-indigo-800">
+                    <div class="text-center p-2">
+                        <span class="block text-xs text-gray-400 uppercase tracking-widest">Respondido</span>
+                        <span class="text-2xl font-bold text-white" id="stat-total">10</span>
+                    </div>
+                    <div class="text-center p-2 border-x border-indigo-800">
+                        <span class="block text-xs text-gray-400 uppercase tracking-widest">Acertos</span>
+                        <span class="text-2xl font-bold text-green-400" id="stat-correct">8</span>
+                    </div>
+                    <div class="text-center p-2">
+                        <span class="block text-xs text-gray-400 uppercase tracking-widest">Aproveitamento</span>
+                        <span class="text-2xl font-bold text-pink-400" id="stat-percent">80%</span>
+                    </div>
+                </div>
+
+                <!-- Estrelas conquistadas nesta rodada -->
+                <div class="bg-gradient-to-r from-yellow-500/10 to-amber-500/10 border border-yellow-500/20 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-yellow-400 text-slate-950 w-12 h-12 rounded-xl flex items-center justify-center text-xl font-black">
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <div class="text-left">
+                            <h4 class="font-bold text-yellow-400 text-lg">Recompensa da Rodada!</h4>
+                            <p class="text-xs text-indigo-200">Você ganhou novas estrelas mágicas!</p>
+                        </div>
+                    </div>
+                    <div class="text-2xl font-black text-yellow-400">
+                        + <span id="reward-stars">0</span> Estrelas
+                    </div>
+                </div>
+
+                <!-- Histórico e Correção de Erros / Gabarito -->
+                <div class="space-y-3 text-left">
+                    <h4 class="text-sm font-bold text-indigo-300 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-check"></i> Correção Detalhada das Questões
+                    </h4>
+                    <div id="correction-list" class="max-h-[220px] overflow-y-auto space-y-2 pr-2 bg-indigo-950/40 p-3 rounded-xl border border-indigo-800">
+                        <!-- Itens do gabarito serão criados dinamicamente -->
+                    </div>
+                </div>
+
+                <!-- Botões de Ação para Jogar Novamente ou Voltar -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <button onclick="restartCurrentGame()" class="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-extrabold py-3.5 rounded-2xl shadow-lg transition-transform active:scale-95">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Jogar Novamente
+                    </button>
+                    <button onclick="showScreen('home')" class="bg-indigo-900 hover:bg-indigo-800 text-white font-extrabold py-3.5 rounded-2xl border border-indigo-700 transition-transform active:scale-95">
+                        <i class="fa-solid fa-house mr-1"></i> Voltar ao Menu
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal de Confirmação de Saída -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-indigo-950 border-2 border-indigo-800 p-6 rounded-3xl max-w-sm w-full text-center space-y-6 shadow-2xl">
+            <div class="text-5xl text-yellow-500">
+                <i class="fa-solid fa-circle-question"></i>
+            </div>
+            <div class="space-y-2">
+                <h4 class="text-xl font-bold">Quer sair da partida?</h4>
+                <p class="text-indigo-200 text-sm">Seu progresso atual deste jogo não será salvo e você não ganhará estrelas!</p>
+            </div>
+            <div class="flex gap-4">
+                <button onclick="closeConfirmModal(true)" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl transition-colors">
+                    Sair Mesmo Assim
+                </button>
+                <button onclick="closeConfirmModal(false)" class="flex-1 bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-3 rounded-xl border border-indigo-700 transition-colors">
+                    Continuar Jogando
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Geral -->
+    <footer class="border-t border-indigo-900 bg-indigo-950/60 py-4 mt-8">
+        <div class="container mx-auto px-4 flex flex-col sm:flex-row justify-between items-center text-xs text-indigo-300 gap-2">
+            <p>&copy; 2026 Tabuada Mágica - Aprenda brincando!</p>
+            <p class="flex items-center gap-1">Desenvolvido com <i class="fa-solid fa-heart text-pink-500 animate-pulse"></i> para futuros matemáticos</p>
+        </div>
+    </footer>
+
+
+    <!-- LÓGICA COMPLETA EM JAVASCRIPT -->
+    <script>
+        // CONFIGURAÇÕES E ESTADO DO JOGO GERAL
+        let globalStars = parseInt(localStorage.getItem('tabuada_magica_stars')) || 0;
+        document.getElementById('global-stars').textContent = globalStars;
+
+        let activeScreen = 'home';
+        let currentGameMode = ''; // 'bubble', 'memory', 'quiz', 'training'
+        let currentAnswersLog = []; // Armazena as respostas para o gabarito final [{question, userAnswer, correctAnswer, isCorrect}]
+
+        // Configurações do Jogo de Treino
+        let selectedTrainingOp = 'addition';
+        let trainingDifficulty = 'medium';
+        let trainingTotalQuestions = 10;
+        let trainingCurrentIndex = 0;
+        let trainingCorrectCount = 0;
+        let currentTrainingAnswer = 0;
+        let currentTrainingQuestionText = '';
+
+        // Configurações do Quiz Estelar
+        let quizQuestions = [];
+        let quizCurrentIndex = 0;
+        let quizScore = 0;
+        let quizTimeLeft = 100;
+        let quizTimerInterval = null;
+        let quizCurrentCorrectAnswer = 0;
+
+        // Configurações do Jogo da Memória
+        let memoryCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let memoryMoves = 0;
+        let isCheckingMemoryPair = false;
+
+        // Configurações do Jogo da Bolha
+        let bubbleScore = 0;
+        let bubbleTargetQuestions = 5;
+        let bubbleCurrentIndex = 0;
+        let bubbleCorrectAnswer = 0;
+        let bubbleGeneratorInterval = null;
+        let currentBubbleFactors = { a: 1, b: 1 };
+
+
+        // ATUALIZAÇÃO E CONTROLE DE ESTRELAS
+        function updateGlobalStars(amount) {
+            globalStars += amount;
+            if (globalStars < 0) globalStars = 0;
+            localStorage.setItem('tabuada_magica_stars', globalStars);
+            document.getElementById('global-stars').textContent = globalStars;
+        }
+
+        function resetGlobalStars() {
+            playSound('click');
+            if (confirm('Tem certeza de que deseja zerar todas as estrelas conquistadas?')) {
+                globalStars = 0;
+                localStorage.setItem('tabuada_magica_stars', 0);
+                document.getElementById('global-stars').textContent = 0;
+            }
+        }
+
+
+        // SISTEMA DE NAVEGAÇÃO DE TELAS
+        function showScreen(screenId) {
+            // Ocultar todas as telas
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-bubble').classList.add('hidden');
+            document.getElementById('screen-memory').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-training').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+
+            // Parar loops e intervalos que possam estar ativos
+            clearInterval(bubbleGeneratorInterval);
+            clearInterval(quizTimerInterval);
+
+            // Mostrar tela ativa
+            document.getElementById(`screen-${screenId}`).classList.remove('hidden');
+            activeScreen = screenId;
+        }
+
+        function confirmExit() {
+            playSound('click');
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal(shouldExit) {
+            playSound('click');
+            document.getElementById('confirm-modal').classList.add('hidden');
+            if (shouldExit) {
+                showScreen('home');
+            }
+        }
+
+        function restartCurrentGame() {
+            playSound('click');
+            if (currentGameMode === 'bubble') {
+                startBubbleGame();
+            } else if (currentGameMode === 'memory') {
+                startMemoryGame();
+            } else if (currentGameMode === 'quiz') {
+                startQuizGame();
+            } else if (currentGameMode === 'training') {
+                startTrainingGame();
+            } else {
+                showScreen('home');
+            }
+        }
+
+
+        // ==========================================
+        //  1. JOGO DA BOLHA (BUBBLE POP GAME)
+        // ==========================================
+        function startBubbleGame() {
+            playSound('click');
+            currentGameMode = 'bubble';
+            bubbleScore = 0;
+            bubbleCurrentIndex = 0;
+            currentAnswersLog = [];
+            document.getElementById('bubble-score').textContent = `0/${bubbleTargetQuestions}`;
+            document.getElementById('bubble-instruction').classList.remove('hidden');
+            
+            // Limpa a área do jogo de bolhas antigas
+            const bubbleArea = document.getElementById('bubble-area');
+            const instructions = document.getElementById('bubble-instruction');
+            bubbleArea.innerHTML = '';
+            bubbleArea.appendChild(instructions); // mantém o card de instrução
+
+            showScreen('bubble');
+        }
+
+        function startActualBubbleRound() {
+            playSound('click');
+            document.getElementById('bubble-instruction').classList.add('hidden');
+            generateBubbleQuestion();
+        }
+
+        function generateBubbleQuestion() {
+            // Se já respondeu o total pretendido de questões da rodada
+            if (bubbleCurrentIndex >= bubbleTargetQuestions) {
+                endBubbleGame();
+                return;
+            }
+
+            // Garante limpar bolhas anteriores
+            const bubbleArea = document.getElementById('bubble-area');
+            bubbleArea.querySelectorAll('.bubble-element').forEach(el => el.remove());
+            clearInterval(bubbleGeneratorInterval);
+
+            // Escolhe fatores aleatórios da tabuada (do 2 ao 9)
+            const a = Math.floor(Math.random() * 8) + 2;
+            const b = Math.floor(Math.random() * 9) + 1;
+            bubbleCorrectAnswer = a * b;
+            currentBubbleFactors = { a, b };
+
+            document.getElementById('bubble-question').innerHTML = `Estoure a bolha com o resultado de: <span class="text-pink-400 font-extrabold text-2xl">${a} x ${b}</span>`;
+
+            // Gerador contínuo de bolhas na tela
+            spawnBubble(bubbleCorrectAnswer, true); // Garante a correta de início
+            
+            let spawns = 0;
+            bubbleGeneratorInterval = setInterval(() => {
+                // Alterna entre gerar erradas ou certas adicionais
+                const isCorrect = Math.random() < 0.25; 
+                let bubbleVal;
+                
+                if (isCorrect) {
+                    bubbleVal = bubbleCorrectAnswer;
+                } else {
+                    // Gera uma resposta plausível/errada perto da correta
+                    const offset = (Math.floor(Math.random() * 5) + 1) * (Math.random() > 0.5 ? 1 : -1);
+                    bubbleVal = Math.max(1, bubbleCorrectAnswer + offset);
+                    if (bubbleVal === bubbleCorrectAnswer) bubbleVal += 2;
+                }
+
+                spawnBubble(bubbleVal, bubbleVal === bubbleCorrectAnswer);
+                spawns++;
+                
+                if (spawns > 15) { // Limita spawns excessivos para não sobrecarregar
+                    clearInterval(bubbleGeneratorInterval);
+                }
+            }, 1200);
+        }
+
+        function spawnBubble(value, isCorrect) {
+            const bubbleArea = document.getElementById('bubble-area');
+            if (!bubbleArea) return;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble-element absolute bubble-anim rounded-full flex items-center justify-center font-bold text-xl cursor-pointer select-none transition-transform hover:scale-110 shadow-lg';
+            
+            // Design visual fofinho e brilhante para as bolhas
+            bubble.style.width = '64px';
+            bubble.style.height = '64px';
+            bubble.style.left = `${Math.random() * 85 + 5}%`;
+            bubble.style.bottom = '-80px';
+            
+            // Cores das bolhas
+            const colorHue = Math.floor(Math.random() * 360);
+            bubble.style.background = `radial-gradient(circle at 30% 30%, hsla(${colorHue}, 80%, 75%, 0.9), hsla(${colorHue}, 80%, 45%, 0.4))`;
+            bubble.style.border = `2px solid hsla(${colorHue}, 80%, 80%, 0.8)`;
+            bubble.style.color = '#ffffff';
+            bubble.style.textShadow = '1px 1px 2px rgba(0,0,0,0.6)';
+            
+            // Define o número visível na bolha
+            bubble.textContent = value;
+
+            // Evento de clique para estourar
+            bubble.addEventListener('mousedown', (e) => {
+                e.stopPropagation();
+                popBubble(bubble, value, isCorrect);
+            });
+            bubble.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                popBubble(bubble, value, isCorrect);
+            });
+
+            bubbleArea.appendChild(bubble);
+
+            // Se a bolha sair da tela sem clique e for a correta, força nova rodada depois de um tempo
+            setTimeout(() => {
+                if (bubble.parentNode && isCorrect) {
+                    bubble.remove();
+                    // Se a correta subiu e sumiu, gera de novo para o jogador não travar
+                    spawnBubble(bubbleCorrectAnswer, true);
+                } else if (bubble.parentNode) {
+                    bubble.remove();
+                }
+            }, 6200);
+        }
+
+        function popBubble(bubbleEl, val, isCorrect) {
+            // Animação de estouro rápida
+            playSound('pop');
+            bubbleEl.style.transform = 'scale(1.4)';
+            bubbleEl.style.opacity = '0';
+            setTimeout(() => bubbleEl.remove(), 150);
+
+            const qText = `${currentBubbleFactors.a} x ${currentBubbleFactors.b}`;
+
+            if (isCorrect) {
+                playSound('correct');
+                bubbleScore++;
+                currentAnswersLog.push({
+                    question: qText,
+                    userAnswer: val,
+                    correctAnswer: bubbleCorrectAnswer,
+                    isCorrect: true
+                });
+                
+                // Animação de feedback verde na borda da tela
+                const board = document.getElementById('bubble-area');
+                board.classList.add('border-green-500');
+                setTimeout(() => board.classList.remove('border-green-500'), 500);
+
+                bubbleCurrentIndex++;
+                document.getElementById('bubble-score').textContent = `${bubbleScore}/${bubbleTargetQuestions}`;
+                generateBubbleQuestion();
+            } else {
+                playSound('wrong');
+                currentAnswersLog.push({
+                    question: qText,
+                    userAnswer: val,
+                    correctAnswer: bubbleCorrectAnswer,
+                    isCorrect: false
+                });
+
+                // Feedback vermelho piscando
+                const board = document.getElementById('bubble-area');
+                board.classList.add('border-red-500');
+                setTimeout(() => board.classList.remove('border-red-500'), 500);
+
+                bubbleCurrentIndex++;
+                document.getElementById('bubble-score').textContent = `${bubbleScore}/${bubbleTargetQuestions}`;
+                generateBubbleQuestion();
+            }
+        }
+
+        function endBubbleGame() {
+            clearInterval(bubbleGeneratorInterval);
+            playSound('victory');
+            
+            // Estrelas com base no rendimento
+            const starsWon = bubbleScore * 2;
+            updateGlobalStars(starsWon);
+
+            displayResults(
+                'Parabéns pelo Estouro de Bolhas!',
+                `Você é fera nas bolhas de tabuada!`,
+                bubbleTargetQuestions,
+                bubbleScore,
+                starsWon
+            );
+        }
+
+
+        // ==========================================
+        //  2. JOGO DA MEMÓRIA (MEMORY GAME)
+        // ==========================================
+        function startMemoryGame() {
+            playSound('click');
+            currentGameMode = 'memory';
+            memoryMoves = 0;
+            matchedPairs = 0;
+            flippedCards = [];
+            isCheckingMemoryPair = false;
+            currentAnswersLog = [];
+            document.getElementById('memory-moves').textContent = '0';
+
+            // Escolhe 4 multiplicações únicas e seus resultados
+            const baseEquations = [];
+            const usedCombinations = new Set();
+            
+            while (baseEquations.length < 4) {
+                const a = Math.floor(Math.random() * 8) + 2; // de 2 a 9
+                const b = Math.floor(Math.random() * 9) + 1; // de 1 a 9
+                const key = `${a}x${b}`;
+                if (!usedCombinations.has(key)) {
+                    usedCombinations.add(key);
+                    baseEquations.push({
+                        q: `${a} x ${b}`,
+                        ans: a * b
+                    });
+                }
+            }
+
+            // Cria os pares de cartas (pergunta e resposta)
+            const cardsData = [];
+            baseEquations.forEach((eq, index) => {
+                // Carta Pergunta
+                cardsData.push({
+                    id: `q-${index}`,
+                    pairId: index,
+                    type: 'question',
+                    text: eq.q,
+                    val: eq.ans
+                });
+                // Carta Resposta
+                cardsData.push({
+                    id: `a-${index}`,
+                    pairId: index,
+                    type: 'answer',
+                    text: eq.ans.toString(),
+                    val: eq.ans
+                });
+            });
+
+            // Embaralha as cartas
+            memoryCards = cardsData.sort(() => Math.random() - 0.5);
+
+            // Renderiza as cartas
+            const board = document.getElementById('memory-board');
+            board.innerHTML = '';
+            
+            memoryCards.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'flip-card cursor-pointer h-28 sm:h-36 w-full';
+                cardEl.dataset.index = index;
+                
+                cardEl.innerHTML = `
+                    <div class="flip-card-inner rounded-2xl shadow-md">
+                        <div class="flip-card-front text-white flex flex-col items-center justify-center p-2">
+                            <i class="fa-solid fa-wand-magic text-2xl opacity-60 mb-1"></i>
+                            <span class="text-xs font-bold uppercase tracking-widest opacity-80">Tabuada</span>
+                        </div>
+                        <div class="flip-card-back flex items-center justify-center p-2 font-black text-xl md:text-2xl">
+                            ${card.text}
+                        </div>
+                    </div>
+                `;
+
+                // Eventos de clique adaptáveis
+                cardEl.addEventListener('click', () => handleCardFlip(cardEl, index));
+                board.appendChild(cardEl);
+            });
+
+            showScreen('memory');
+        }
+
+        function handleCardFlip(cardEl, index) {
+            if (isCheckingMemoryPair) return;
+            if (cardEl.classList.contains('flipped')) return;
+            if (flippedCards.length >= 2) return;
+
+            playSound('click');
+            cardEl.classList.add('flipped');
+            flippedCards.push({ element: cardEl, data: memoryCards[index] });
+
+            if (flippedCards.length === 2) {
+                memoryMoves++;
+                document.getElementById('memory-moves').textContent = memoryMoves;
+                isCheckingMemoryPair = true;
+
+                // Checa se os pares correspondem
+                const card1 = flippedCards[0];
+                const card2 = flippedCards[1];
+
+                if (card1.data.pairId === card2.data.pairId) {
+                    // Match correto
+                    setTimeout(() => {
+                        playSound('correct');
+                        card1.element.querySelector('.flip-card-back').classList.add('bg-green-100', 'text-green-800', 'border-green-500');
+                        card2.element.querySelector('.flip-card-back').classList.add('bg-green-100', 'text-green-800', 'border-green-500');
+                        
+                        // Loga acerto para o gabarito
+                        currentAnswersLog.push({
+                            question: card1.data.type === 'question' ? card1.data.text : card2.data.text,
+                            userAnswer: card1.data.val,
+                            correctAnswer: card1.data.val,
+                            isCorrect: true
+                        });
+
+                        matchedPairs++;
+                        flippedCards = [];
+                        isCheckingMemoryPair = false;
+
+                        // Se encontrou todos os pares (4 pares)
+                        if (matchedPairs === 4) {
+                            endMemoryGame();
+                        }
+                    }, 600);
+                } else {
+                    // Par incorreto - desvirar
+                    setTimeout(() => {
+                        playSound('wrong');
+                        card1.element.classList.remove('flipped');
+                        card2.element.classList.remove('flipped');
+                        
+                        // Loga erro caso queira mostrar no histórico
+                        if (card1.data.type === 'question' || card2.data.type === 'question') {
+                            const qCard = card1.data.type === 'question' ? card1.data : card2.data;
+                            const rCard = card1.data.type === 'answer' ? card1.data : card2.data;
+                            currentAnswersLog.push({
+                                question: qCard.text,
+                                userAnswer: parseInt(rCard.text) || 0,
+                                correctAnswer: qCard.val,
+                                isCorrect: false
+                            });
+                        }
+
+                        flippedCards = [];
+                        isCheckingMemoryPair = false;
+                    }, 1200);
+                }
+            }
+        }
+
+        function endMemoryGame() {
+            playSound('victory');
+            // Estrelas com base nos movimentos. Menos movimentos = mais estrelas
+            let stars = 10;
+            if (memoryMoves <= 6) stars = 15;
+            else if (memoryMoves <= 10) stars = 12;
+            else if (memoryMoves > 15) stars = 6;
+
+            updateGlobalStars(stars);
+
+            displayResults(
+                'Fantástico! Memória de Elefante',
+                `Você encontrou todos os pares de tabuada em apenas ${memoryMoves} jogadas!`,
+                4, // 4 pares
+                4,
+                stars
+            );
+        }
+
+
+        // ==========================================
+        //  3. QUIZ ESTELAR (QUIZ GAME)
+        // ==========================================
+        function startQuizGame() {
+            playSound('click');
+            currentGameMode = 'quiz';
+            quizScore = 0;
+            quizCurrentIndex = 0;
+            currentAnswersLog = [];
+            document.getElementById('quiz-score').textContent = '0 pts';
+
+            // Gerar 10 questões do Quiz de Multiplicação
+            quizQuestions = [];
+            for (let i = 0; i < 10; i++) {
+                const a = Math.floor(Math.random() * 8) + 2; // de 2 a 9
+                const b = Math.floor(Math.random() * 10) + 1; // de 1 a 10
+                const correct = a * b;
+
+                // Gerar 4 alternativas únicas
+                const options = new Set([correct]);
+                while (options.size < 4) {
+                    const offset = (Math.floor(Math.random() * 5) + 1) * (Math.random() > 0.5 ? 1 : -1);
+                    const wrong = Math.max(1, correct + offset);
+                    options.add(wrong);
+                }
+
+                quizQuestions.push({
+                    questionText: `${a} x ${b} = ?`,
+                    questionDetails: `${a} x ${b}`,
+                    correctAnswer: correct,
+                    options: Array.from(options).sort(() => Math.random() - 0.5)
+                });
+            }
+
+            showScreen('quiz');
+            loadQuizQuestion();
+        }
+
+        function loadQuizQuestion() {
+            if (quizCurrentIndex >= quizQuestions.length) {
+                endQuizGame();
+                return;
+            }
+
+            const currentQ = quizQuestions[quizCurrentIndex];
+            quizCurrentCorrectAnswer = currentQ.correctAnswer;
+            document.getElementById('quiz-progress-text').textContent = `Pergunta ${quizCurrentIndex + 1} de ${quizQuestions.length}`;
+            document.getElementById('quiz-question').textContent = currentQ.questionText;
+
+            // Renderizar opções de resposta
+            const optContainer = document.getElementById('quiz-options-container');
+            optContainer.innerHTML = '';
+
+            currentQ.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'bg-indigo-900/60 hover:bg-indigo-800/80 active:scale-95 text-white border-2 border-indigo-700/60 rounded-2xl py-4 font-black text-xl transition-all shadow-md';
+                btn.textContent = opt;
+                btn.onclick = () => submitQuizAnswer(btn, opt);
+                optContainer.appendChild(btn);
+            });
+
+            // Timer da pergunta (10 segundos)
+            clearInterval(quizTimerInterval);
+            quizTimeLeft = 100;
+            updateQuizTimerBar();
+            
+            quizTimerInterval = setInterval(() => {
+                quizTimeLeft -= 1; // decai um por cento
+                updateQuizTimerBar();
+                
+                if (quizTimeLeft <= 0) {
+                    clearInterval(quizTimerInterval);
+                    // Acabou o tempo: considera erro automático
+                    currentAnswersLog.push({
+                        question: currentQ.questionDetails,
+                        userAnswer: 'Tempo Esgotado',
+                        correctAnswer: currentQ.correctAnswer,
+                        isCorrect: false
+                    });
+                    playSound('wrong');
+                    highlightCorrectAnswer(null);
+                    setTimeout(() => {
+                        quizCurrentIndex++;
+                        loadQuizQuestion();
+                    }, 1500);
+                }
+            }, 100); // 100 ms * 100 loops = 10 segundos
+        }
+
+        function updateQuizTimerBar() {
+            const bar = document.getElementById('quiz-timer-bar');
+            bar.style.width = `${quizTimeLeft}%`;
+            if (quizTimeLeft > 50) {
+                bar.className = "bg-gradient-to-r from-green-400 to-yellow-400 h-full transition-all duration-100 ease-linear";
+            } else if (quizTimeLeft > 25) {
+                bar.className = "bg-gradient-to-r from-yellow-400 to-orange-500 h-full transition-all duration-100 ease-linear";
+            } else {
+                bar.className = "bg-gradient-to-r from-orange-500 to-red-600 h-full transition-all duration-100 ease-linear";
+            }
+        }
+
+        function submitQuizAnswer(selectedBtn, value) {
+            clearInterval(quizTimerInterval);
+            const isCorrect = (value === quizCurrentCorrectAnswer);
+            const currentQ = quizQuestions[quizCurrentIndex];
+
+            // Bloquear novos cliques no container
+            const buttons = document.getElementById('quiz-options-container').querySelectorAll('button');
+            buttons.forEach(btn => btn.disabled = true);
+
+            currentAnswersLog.push({
+                question: currentQ.questionDetails,
+                userAnswer: value,
+                correctAnswer: currentQ.correctAnswer,
+                isCorrect: isCorrect
+            });
+
+            if (isCorrect) {
+                playSound('correct');
+                selectedBtn.className = "bg-green-500 text-slate-900 border-2 border-green-300 rounded-2xl py-4 font-black text-xl transition-all shadow-md transform scale-[1.03]";
+                
+                // Calcula pontuação rápida (bônus pelo tempo restante)
+                const scoreGained = 10 + Math.floor(quizTimeLeft / 10);
+                quizScore += scoreGained;
+                document.getElementById('quiz-score').textContent = `${quizScore} pts`;
+            } else {
+                playSound('wrong');
+                selectedBtn.className = "bg-red-500 text-white border-2 border-red-300 rounded-2xl py-4 font-black text-xl transition-all shadow-md";
+                highlightCorrectAnswer(quizCurrentCorrectAnswer);
+            }
+
+            setTimeout(() => {
+                quizCurrentIndex++;
+                loadQuizQuestion();
+            }, 1500);
+        }
+
+        function highlightCorrectAnswer(correctVal) {
+            const buttons = document.getElementById('quiz-options-container').querySelectorAll('button');
+            buttons.forEach(btn => {
+                if (parseInt(btn.textContent) === correctVal) {
+                    btn.className = "bg-green-500 text-slate-900 border-2 border-green-300 rounded-2xl py-4 font-black text-xl transition-all shadow-md";
+                }
+            });
+        }
+
+        function endQuizGame() {
+            playSound('victory');
+            // Ganha 1 estrela para cada resposta certa + bônus para quem pontuou mais
+            const correctCount = currentAnswersLog.filter(x => x.isCorrect).length;
+            let starsEarned = correctCount;
+            if (quizScore > 150) starsEarned += 5; // Super bônus espacial
+            else if (quizScore > 110) starsEarned += 2;
+
+            updateGlobalStars(starsEarned);
+
+            displayResults(
+                'Excelente! Missão Quiz Concluída',
+                `Seu score final foi de <b>${quizScore} pontos</b> no Quiz Estelar!`,
+                quizQuestions.length,
+                correctCount,
+                starsEarned
+            );
+        }
+
+
+        // ==========================================
+        //  4. LABORATÓRIO DE TREINO (TRAINING GAME)
+        // ==========================================
+        function selectTrainingOp(op) {
+            playSound('click');
+            // Remove realce de todos os botões de operações
+            document.querySelectorAll('.training-op-btn').forEach(btn => {
+                btn.classList.remove('border-cyan-400', 'bg-indigo-950/90');
+                btn.classList.add('bg-indigo-900');
+            });
+            // Adiciona realce no selecionado
+            const activeBtn = document.getElementById(`btn-op-${op}`);
+            activeBtn.classList.remove('bg-indigo-900');
+            activeBtn.classList.add('border-cyan-400', 'bg-indigo-950/90');
+            selectedTrainingOp = op;
+        }
+
+        function startTrainingGame() {
+            playSound('click');
+            currentGameMode = 'training';
+            trainingDifficulty = document.getElementById('training-difficulty').value;
+            trainingTotalQuestions = parseInt(document.getElementById('training-count').value);
+            trainingCurrentIndex = 0;
+            trainingCorrectCount = 0;
+            currentAnswersLog = [];
+
+            // Visual setup da UI do lab de treino
+            let iconHtml = '';
+            let labelText = '';
+            if (selectedTrainingOp === 'addition') {
+                iconHtml = '<i class="fa-solid fa-plus text-green-400"></i>';
+                labelText = 'Treino de Adição';
+            } else if (selectedTrainingOp === 'subtraction') {
+                iconHtml = '<i class="fa-solid fa-minus text-red-400"></i>';
+                labelText = 'Treino de Subtração';
+            } else if (selectedTrainingOp === 'multiplication') {
+                iconHtml = '<i class="fa-solid fa-xmark text-yellow-400"></i>';
+                labelText = 'Treino de Multiplicação';
+            } else if (selectedTrainingOp === 'division') {
+                iconHtml = '<i class="fa-solid fa-divide text-cyan-400"></i>';
+                labelText = 'Treino de Divisão';
+            }
+
+            document.getElementById('training-math-icon').innerHTML = iconHtml;
+            document.getElementById('training-type-label').textContent = labelText;
+            document.getElementById('training-correct-counter').textContent = '0';
+            document.getElementById('training-feedback').classList.add('hidden');
+
+            showScreen('training');
+            generateTrainingQuestion();
+        }
+
+        function generateTrainingQuestion() {
+            if (trainingCurrentIndex >= trainingTotalQuestions) {
+                endTrainingGame();
+                return;
+            }
+
+            document.getElementById('training-progress').textContent = `Questão ${trainingCurrentIndex + 1} de ${trainingTotalQuestions}`;
+            document.getElementById('training-answer-input').value = '';
+            document.getElementById('training-answer-input').focus();
+
+            // Configura faixas de números baseado na dificuldade
+            let min = 1, max = 10;
+            if (trainingDifficulty === 'medium') {
+                min = 5; max = 30;
+            } else if (trainingDifficulty === 'hard') {
+                min = 10; max = 99;
+            }
+
+            let a = 0, b = 0;
+
+            if (selectedTrainingOp === 'addition') {
+                a = Math.floor(Math.random() * (max - min + 1)) + min;
+                b = Math.floor(Math.random() * (max - min + 1)) + min;
+                currentTrainingAnswer = a + b;
+                currentTrainingQuestionText = `${a} + ${b}`;
+            } 
+            else if (selectedTrainingOp === 'subtraction') {
+                a = Math.floor(Math.random() * (max - min + 1)) + min;
+                b = Math.floor(Math.random() * (a - min + 1)) + min; // Evita resultado negativo
+                currentTrainingAnswer = a - b;
+                currentTrainingQuestionText = `${a} - ${b}`;
+            } 
+            else if (selectedTrainingOp === 'multiplication') {
+                // Para multiplicação, reduzimos levemente o máximo no médio/difícil para ficar viável de cabeça
+                const multMax = trainingDifficulty === 'easy' ? 10 : (trainingDifficulty === 'medium' ? 12 : 20);
+                const multMin = trainingDifficulty === 'easy' ? 1 : 2;
+                a = Math.floor(Math.random() * (multMax - multMin + 1)) + multMin;
+                b = Math.floor(Math.random() * 10) + 1;
+                currentTrainingAnswer = a * b;
+                currentTrainingQuestionText = `${a} x ${b}`;
+            } 
+            else if (selectedTrainingOp === 'division') {
+                // Divisão exata para facilitar a didática de fixação
+                const multMax = trainingDifficulty === 'easy' ? 9 : (trainingDifficulty === 'medium' ? 12 : 15);
+                const multMin = trainingDifficulty === 'easy' ? 1 : 2;
+                b = Math.floor(Math.random() * (multMax - multMin + 1)) + multMin; // Divisor
+                currentTrainingAnswer = Math.floor(Math.random() * 9) + 2; // Quociente exato
+                a = b * currentTrainingAnswer; // Dividendo
+                currentTrainingQuestionText = `${a} ÷ ${b}`;
+            }
+
+            document.getElementById('training-math-question').innerHTML = `${currentTrainingQuestionText} = <span class="text-cyan-300">?</span>`;
+        }
+
+        function submitTrainingAnswer() {
+            const inputEl = document.getElementById('training-answer-input');
+            const userValStr = inputEl.value.trim();
+            
+            if (userValStr === '') return; // Impede envio vazio
+
+            const userVal = parseInt(userValStr);
+            const isCorrect = (userVal === currentTrainingAnswer);
+
+            currentAnswersLog.push({
+                question: currentTrainingQuestionText,
+                userAnswer: userVal,
+                correctAnswer: currentTrainingAnswer,
+                isCorrect: isCorrect
+            });
+
+            // Apresentação do painel de correção instantânea
+            const feedbackEl = document.getElementById('training-feedback');
+            feedbackEl.classList.remove('hidden', 'bg-green-500/20', 'text-green-300', 'border-green-500/40', 'bg-red-500/20', 'text-red-300', 'border-red-500/40');
+            
+            if (isCorrect) {
+                playSound('correct');
+                trainingCorrectCount++;
+                document.getElementById('training-correct-counter').textContent = trainingCorrectCount;
+                
+                feedbackEl.classList.add('bg-green-500/20', 'text-green-300', 'border', 'border-green-500/40');
+                feedbackEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Resposta Correta! Muito bem!`;
+            } else {
+                playSound('wrong');
+                feedbackEl.classList.add('bg-red-500/20', 'text-red-300', 'border', 'border-red-500/40');
+                feedbackEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Ops! A resposta certa era <span class="text-white font-extrabold text-lg">${currentTrainingAnswer}</span>`;
+            }
+
+            // Aguarda 1.8 segundos mostrando a correção na tela e passa para a próxima pergunta
+            trainingCurrentIndex++;
+            document.getElementById('btn-submit-answer').disabled = true;
+            inputEl.disabled = true;
+
+            setTimeout(() => {
+                feedbackEl.classList.add('hidden');
+                document.getElementById('btn-submit-answer').disabled = false;
+                inputEl.disabled = false;
+                generateTrainingQuestion();
+            }, 1800);
+        }
+
+        // Permite enviar a resposta de treino pressionando a tecla ENTER no teclado físico
+        document.getElementById('training-answer-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                submitTrainingAnswer();
+            }
+        });
+
+        function endTrainingGame() {
+            playSound('victory');
+            // Recompensa em estrelas
+            const starsEarned = trainingCorrectCount * 2;
+            updateGlobalStars(starsEarned);
+
+            let opText = '';
+            if (selectedTrainingOp === 'addition') opText = 'Adição';
+            else if (selectedTrainingOp === 'subtraction') opText = 'Subtração';
+            else if (selectedTrainingOp === 'multiplication') opText = 'Multiplicação';
+            else if (selectedTrainingOp === 'division') opText = 'Divisão';
+
+            displayResults(
+                'Excelente Treino Concluído!',
+                `Você finalizou o laboratório de <b>${opText}</b> no nível de dificuldade <b>${trainingDifficulty === 'easy' ? 'Fácil' : (trainingDifficulty === 'medium' ? 'Médio' : 'Difícil')}</b>.`,
+                trainingTotalQuestions,
+                trainingCorrectCount,
+                starsEarned
+            );
+        }
+
+
+        // ==========================================
+        //  5. SISTEMA GERAL DE RESULTADOS E CORREÇÃO
+        // ==========================================
+        function displayResults(title, subtitle, total, correct, stars) {
+            document.getElementById('result-title').innerHTML = title;
+            document.getElementById('result-subtitle').innerHTML = subtitle;
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-correct').textContent = correct;
+            
+            const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
+            document.getElementById('stat-percent').textContent = `${percent}%`;
+            document.getElementById('reward-stars').textContent = stars;
+
+            // Trocar ícone se for perfeito (100%)
+            const trophy = document.getElementById('result-trophy-icon');
+            if (percent === 100) {
+                trophy.innerHTML = '<i class="fa-solid fa-crown text-yellow-400 text-7xl animate-bounce"></i>';
+            } else if (percent >= 70) {
+                trophy.innerHTML = '<i class="fa-solid fa-trophy text-yellow-400 text-6xl"></i>';
+            } else {
+                trophy.innerHTML = '<i class="fa-solid fa-award text-indigo-400 text-6xl"></i>';
+            }
+
+            // Montagem do Gabarito e Correção Detalhada das Questões respondidas
+            const correctionList = document.getElementById('correction-list');
+            correctionList.innerHTML = '';
+
+            currentAnswersLog.forEach((log, idx) => {
+                const item = document.createElement('div');
+                item.className = `flex justify-between items-center p-3 rounded-xl border ${
+                    log.isCorrect 
+                    ? 'bg-green-500/10 border-green-500/30 text-green-300' 
+                    : 'bg-red-500/10 border-red-500/30 text-red-300'
+                }`;
+
+                const badge = log.isCorrect 
+                    ? '<span class="bg-green-500 text-slate-950 font-extrabold text-[10px] px-2 py-0.5 rounded-full uppercase"><i class="fa-solid fa-check"></i> Correto</span>' 
+                    : '<span class="bg-red-500 text-white font-extrabold text-[10px] px-2 py-0.5 rounded-full uppercase"><i class="fa-solid fa-xmark"></i> Errado</span>';
+
+                item.innerHTML = `
+                    <div class="space-y-1">
+                        <p class="font-black text-sm text-white">Questão ${idx + 1}: &nbsp; <span class="text-indigo-200">${log.question}</span></p>
+                        <p class="text-xs">Sua resposta: <b class="${log.isCorrect ? 'text-green-400' : 'text-red-400'}">${log.userAnswer}</b> &nbsp;&bull;&nbsp; Gabarito: <b>${log.correctAnswer}</b></p>
+                    </div>
+                    <div>
+                        ${badge}
+                    </div>
+                `;
+                correctionList.appendChild(item);
+            });
+
+            showScreen('result');
+        }
+
+        // Inicializa o visual do botão selecionado no menu de operações
+        selectTrainingOp('addition');
+    </script>
+</body>
+</html>
